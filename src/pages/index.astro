@@ -1,9 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import { featured, projectHref } from "../data/projects";
+import Intro from "../components/Intro.astro";
 const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? null;
 ---
 <Base>
+  <Intro />
   <main>
     <a href="/projects/villa-hariss" id="hero-link" style="display:block;">
       <section class="cms-plate">

@@ -1,0 +1,154 @@
+---
+// JKA — threshold overlay.
+// Fully self-contained: no external CSS, no scoped styles, no class hooks.
+// Mount as the FIRST element in the body of index.astro.
+---
+
+<div id="jka-intro" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0A0A0A;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:1;transition:opacity 0.7s cubic-bezier(0.33,0,0.67,1);">
+  <div id="jka-stage" style="position:relative;width:620px;height:350px;perspective:1600px;perspective-origin:50% 50%;">
+    <svg data-m="hook" viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M225 574 H331 L374 654 H268 Z" fill="#F7F5F0"/></svg>
+    <svg data-m="stem" viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M375 351 H481 V501 L375 654 Z" fill="#F7F5F0"/></svg>
+    <svg data-m="arm"  viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M576 351 H682 L586 500 H480 Z" fill="#F7F5F0"/></svg>
+    <svg data-m="leg"  viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M587 501 H694 L776 654 H668 Z" fill="#F7F5F0"/></svg>
+  </div>
+</div>
+
+<script is:inline>
+(function () {
+  var root = document.getElementById('jka-intro');
+  if (!root) return;
+
+  /* Skip conditions */
+  var skip = false;
+  try { skip = sessionStorage.getItem('jka-intro-seen') === '1'; } catch (e) {}
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) skip = true;
+  if (skip) { root.parentNode.removeChild(root); return; }
+
+  document.documentElement.style.overflow = 'hidden';
+
+  /* Timing (seconds) */
+  var BUILD = 2.0, HOLD = 0.7, OUT = 0.6, TOTAL = BUILD + HOLD + OUT;
+  var CEILING = 6.0;
+  var VIEW = { y: 345, h: 312 };
+  var PARTS = [
+    { m: 'hook', at: 0.00, dur: 0.62, hinge: 654 },
+    { m: 'stem', at: 0.18, dur: 0.90, hinge: 654 },
+    { m: 'arm',  at: 0.52, dur: 0.70, hinge: 500 },
+    { m: 'leg',  at: 0.76, dur: 0.70, hinge: 501, down: true }
+  ];
+
+  var stage = document.getElementById('jka-stage');
+
+  function size() {
+    if (window.innerWidth <= 760) {
+      stage.style.width = '78vw';
+      stage.style.height = '44.1vw';
+      stage.style.perspective = '200vw';
+    } else {
+      stage.style.width = '620px';
+      stage.style.height = '350px';
+      stage.style.perspective = '1600px';
+    }
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  PARTS.forEach(function (p) {
+    p.el = stage.querySelector('[data-m="' + p.m + '"]');
+    p.el.style.transformOrigin = '50% ' + (((p.hinge - VIEW.y) / VIEW.h) * 100) + '%';
+    p.el.style.opacity = '0';
+  });
+
+  function bez(x1, y1, x2, y2) {
+    function cx(t) { return 3*(1-t)*(1-t)*t*x1 + 3*(1-t)*t*t*x2 + t*t*t; }
+    function cy(t) { return 3*(1-t)*(1-t)*t*y1 + 3*(1-t)*t*t*y2 + t*t*t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 22; i++) {
+        var v = cx(t);
+        if (Math.abs(v - x) < 1e-4) break;
+        if (v < x) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return cy(t);
+    };
+  }
+  var flip = bez(0.34, 0.06, 0.18, 1), fade = bez(0.33, 0, 0.67, 1);
+  function seg(t, at, dur) { var v = (t - at) / dur; return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  function draw(t) {
+    PARTS.forEach(function (p) {
+      var v = flip(seg(t, p.at, p.dur)), dir = p.down ? -1 : 1;
+      p.el.style.opacity = v <= 0 ? '0' : '1';
+      p.el.style.transform = 'rotateX(' + (dir * -90 * (1 - v)) + 'deg)';
+    });
+    var out = fade(seg(t, BUILD + HOLD, OUT));
+    stage.style.opacity = 1 - out;
+    stage.style.transform = 'translateY(' + (-14 * out) + 'px)';
+  }
+
+  /* Hero readiness */
+  var videoReady = false;
+  function watchHero() {
+    var frame = document.querySelector('.hero-video iframe');
+    if (!frame) { videoReady = true; return; }
+    window.addEventListener('message', function (e) {
+      if (String(e.origin).indexOf('player.vimeo.com') === -1) return;
+      var d = e.data;
+      try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+      if (!d) return;
+      if (d.event === 'ready' && frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          JSON.stringify({ method: 'addEventListener', value: 'play' }), '*'
+        );
+      }
+      if (d.event === 'play' || d.event === 'playing') videoReady = true;
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchHero);
+  } else {
+    watchHero();
+  }
+
+  /* Leave */
+  var left = false;
+  function leave() {
+    if (left) return;
+    left = true;
+    try { sessionStorage.setItem('jka-intro-seen', '1'); } catch (e) {}
+    document.documentElement.style.overflow = '';
+    root.style.opacity = '0';
+    root.style.pointerEvents = 'none';
+    setTimeout(function () {
+      if (root.parentNode) root.parentNode.removeChild(root);
+    }, 750);
+  }
+
+  /* Clock */
+  var start = null, last = null, vt = 0, gateOpen = false;
+  var HOLDEND = BUILD + HOLD;
+
+  requestAnimationFrame(function step(now) {
+    if (start === null) { start = now; last = now; }
+    var dt = (now - last) / 1000;
+    last = now;
+
+    if (vt < HOLDEND) {
+      vt = Math.min(vt + dt, HOLDEND);
+    } else if (!gateOpen) {
+      if (videoReady || (now - start) / 1000 >= CEILING) gateOpen = true;
+    } else {
+      vt += dt;
+    }
+
+    draw(vt);
+    if (vt < TOTAL) requestAnimationFrame(step); else leave();
+  });
+
+  root.addEventListener('pointerdown', leave);
+  window.addEventListener('keydown', leave);
+})();
+</script>
