@@ -5,7 +5,7 @@
 ---
 
 <div id="jka-intro" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0A0A0A;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:1;transition:opacity 0.7s cubic-bezier(0.33,0,0.67,1);">
-  <div id="jka-stage" style="position:relative;width:620px;height:350px;perspective:1600px;perspective-origin:50% 50%;">
+  <div id="jka-stage" style="position:relative;width:310px;height:175px;perspective:800px;perspective-origin:50% 50%;">
     <svg data-m="hook" viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M225 574 H331 L374 654 H268 Z" fill="#F7F5F0"/></svg>
     <svg data-m="stem" viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M375 351 H481 V501 L375 654 Z" fill="#F7F5F0"/></svg>
     <svg data-m="arm"  viewBox="225 345 552 312" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible;backface-visibility:hidden;opacity:0;"><path d="M576 351 H682 L586 500 H480 Z" fill="#F7F5F0"/></svg>
@@ -26,9 +26,19 @@
 
   document.documentElement.style.overflow = 'hidden';
 
+  /* ── SIZE ─────────────────────────────────────────────────────────────
+     Halve or double these four numbers to resize the monogram.
+     Keep perspective proportional to width or the flip character changes. */
+  var W_DESK = '310px', H_DESK = '175px',  P_DESK = '800px';
+  var W_MOB  = '9.75vw', H_MOB  = '5.51vw', P_MOB = '25vw';
+
   /* Timing (seconds) */
   var BUILD = 2.0, HOLD = 0.7, OUT = 0.6, TOTAL = BUILD + HOLD + OUT;
-  var CEILING = 6.0;
+
+  var isMobile = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+  /* Mobile autoplay is unreliable, so never hold long there. */
+  var CEILING = isMobile ? 2.5 : 6.0;
+
   var VIEW = { y: 345, h: 312 };
   var PARTS = [
     { m: 'hook', at: 0.00, dur: 0.62, hinge: 654 },
@@ -41,13 +51,9 @@
 
   function size() {
     if (window.innerWidth <= 760) {
-      stage.style.width = '78vw';
-      stage.style.height = '44.1vw';
-      stage.style.perspective = '200vw';
+      stage.style.width = W_MOB; stage.style.height = H_MOB; stage.style.perspective = P_MOB;
     } else {
-      stage.style.width = '620px';
-      stage.style.height = '350px';
-      stage.style.perspective = '1600px';
+      stage.style.width = W_DESK; stage.style.height = H_DESK; stage.style.perspective = P_DESK;
     }
   }
   size();
@@ -89,7 +95,10 @@
     stage.style.transform = 'translateY(' + (-14 * out) + 'px)';
   }
 
-  /* Hero readiness */
+  /* Hero readiness.
+     Desktop waits for 'play' (real buffering signal).
+     Mobile accepts 'ready', because muted autoplay in an iframe is often
+     blocked and 'play' may never fire at all. */
   var videoReady = false;
   function watchHero() {
     var frame = document.querySelector('.hero-video iframe');
@@ -99,10 +108,13 @@
       var d = e.data;
       try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
       if (!d) return;
-      if (d.event === 'ready' && frame.contentWindow) {
-        frame.contentWindow.postMessage(
-          JSON.stringify({ method: 'addEventListener', value: 'play' }), '*'
-        );
+      if (d.event === 'ready') {
+        if (isMobile) videoReady = true;
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage(
+            JSON.stringify({ method: 'addEventListener', value: 'play' }), '*'
+          );
+        }
       }
       if (d.event === 'play' || d.event === 'playing') videoReady = true;
     });
