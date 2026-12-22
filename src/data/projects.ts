@@ -241,7 +241,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "asmar wood headquarters", slug: "asmar-wood-hq", year: "2016", place: "lebanon",
+    name: "asmar wood headquarters", slug: "asmar-wood-hq", year: "2016", place: "mkalles, lebanon",
     discipline: ["architecture", "interior architecture"],
     narrative: `the asmarwood headquarters keeps its industrial nature in plain sight rather than dressing over it. board marked concrete columns rise through the entrance, their timber grain left to read as structure, set against dark afrormosia wood and white plaster, the raw and the refined held in deliberate tension. the plan is rectangular, ordered, efficient, but it is the corridors that give the building its character, monumental in scale, running the length of the floors as the routes along which the work and its people meet. light is kept even and the materials are left honest. it is a workplace built as a single clear gesture, weight, line, and the long perspective of a corridor.`,
     typology: "workplace", group: "flagship", published: true,
@@ -287,7 +287,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "villa in riyadh", slug: "villa-riyadh-2022", year: "2022", place: "riyadh, saudi arabia",
+    name: "villa in riyadh", slug: "villa-riyadh-2022", year: "2022", place: "riyadh, saudi arabia", status: "under construction",
     discipline: ["architecture"],
     narrative: `a large residence rising in riyadh, built on spatial continuity, every plane and junction carried into the next so the rooms transition without a seam. the facade is long and horizontal, its linear cladding pulling the eye sideways, and a measured balance of wood, concrete and glass gives the surface something to be felt as well as read. green is built into the section, tiered planted terraces stepping down the mass, so the architecture and the planting are composed together rather than added one to the other. wide glass dissolves the line between inside and out, drawing the landscape into the quietest corners of the plan. it is a house held in sustained dialogue with nature, sheltered and open at once.`,
     typology: "residential", group: "flagship", published: true,
@@ -299,7 +299,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "berytus park", slug: "berytus-park", year: "2014", place: "beirut",
+    name: "berytus park", slug: "berytus-park", year: "2014", place: "solidere, beirut",
     discipline: ["interior architecture"],
     narrative: `an office reduced to its essentials, where what has been left out carries as much weight as what remains. a single monolithic reception desk in ebony anchors the entrance, dark and heavy, enough on its own to set the register of the place. indirect light is laid into the edges so the whole floor seems to glow from within rather than from any fixture you can name. clear glass partitions keep the plan transparent and continuous, dividing without interrupting, so the eye carries through. the result is quiet and exact, a workplace that states its seriousness through restraint, a dark mass, an even light, and clear space held between them.`,
     typology: "workplace", group: "flagship", published: true,
@@ -324,7 +324,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "el khoury & partners", slug: "ekp", year: "2018", place: "beirut",
+    name: "el khoury & partners", slug: "ekp", year: "2018", place: "badaro, beirut",
     discipline: ["interior architecture"],
     narrative: `the offices of el khoury and partners hold two registers at once, the precision a law firm asks for and the ease of a lounge. at the entrance a relief wall of faces shifts as you pass, an animated threshold, a quiet figure for the range of cases the practice carries. a monumental stair bridges the two floors as a sculptural centre rather than a mere connection. inside, the material palette stays muted, wood against plaster, warm and even, closer to a room for thinking than a corporate floor. the furniture is restrained and contemporary, every tone chosen for its haptic quiet, so the professional and the personal are let to blur, and ideas have somewhere calm to settle.`,
     typology: "workplace", group: "flagship", published: true,
@@ -373,7 +373,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "residence in bsalim", slug: "residence-bsalim", year: "2021", place: "bsalim, lebanon",
+    name: "residence in bsalim", slug: "residence-bsalim", year: "2021", place: "bsalim, lebanon", status: "proposal",
     discipline: ["interior architecture"],
     narrative: `a beirut apartment proposed in the register the studio calls lush minimalism, warm rather than austere. the palette is held in subdued, meditative tone, each surface a deliberate stroke, then broken by a deep green seating mass that carries the green of the world outside into the room, a single mustard chair struck against it. at the centre a fireplace sits in cool grey marble, and above it fluted panelling rises to a white ceiling where the light comes to rest. the dining table is a slab of dark slate, ringed by the soft curve of wooden chairs, with a quiet composition of black metal and glass beside it. light enters through generous windows, veiled by gossamer curtains, kept ever gentle. minimalism here is not absence but a fuller, warmer calm.`,
     typology: "residential", group: "flagship", published: true,

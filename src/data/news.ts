@@ -60,7 +60,7 @@ export const news: NewsItem[] = [
     category: "exhibition",
     title: "menart fair, brussels",
     description: "jka and atelier nadeen exhibit together at menart fair in brussels.",
-    body: "jka shows alongside atelier nadeen at menart fair in brussels, the fair dedicated to middle east and north africa art.\n\nthe booth pairs jihad khairallah's kōzō, a solid wood structure on steel brackets, with the ceramic sculptures of nadine roufael. two practices meeting on a shared reading of form as something built, coloured, and entered.",
+    body: "jka shows alongside atelier nadeen at menart fair in brussels, the fair dedicated to middle east and north africa art.\n\nthe booth pairs jihad khairallah's kōzō, a solid wood structure on steel brackets, with the ceramic sculptures of nadeen roufael. two practices meeting on a shared reading of form as something built, coloured, and entered.",
     dateStart: "2023.02.03",
     dateEnd: "2023.02.05",
     image: "/exhibitions/menart-fair-thumb.jpg",
@@ -83,10 +83,6 @@ export const news: NewsItem[] = [
     links: [
       { label: "carlton residence", url: "https://archello.com/project/carlton-residence" },
       { label: "villa hariss", url: "https://archello.com/project/villa-hariss-2" },
-      { label: "private residence, ahmad", url: "https://archello.com/project/private-residence-ahmad" },
-      { label: "private residence, rakan al salem", url: "https://archello.com/project/private-residence-rakan-al-salem" },
-      { label: "private residence, boulghourjian", url: "https://archello.com/project/private-residence-boulghourjian" },
-      { label: "private residence, karim khalile", url: "https://archello.com/project/private-residence-karim-khalile" },
       { label: "asmar wood headquarters", url: "https://archello.com/project/asmar-wood-headquarter" },
       { label: "ekp offices", url: "https://archello.com/project/ekp-offices" },
       { label: "chalet zaarour", url: "https://archello.com/project/chalet-zaarour" },
@@ -101,7 +97,6 @@ export const news: NewsItem[] = [
     image: "/media/architizer-thumb.jpg",
     links: [
       { label: "carlton residence", url: "https://architizer.com/projects/carlton-residence-1/" },
-      { label: "villa khalile", url: "https://architizer.com/projects/villa-khalile-1/" },
       { label: "loft 09", url: "https://architizer.com/projects/loft-09/" },
       { label: "villa hariss", url: "https://architizer.com/projects/villa-hariss/" },
     ],
