@@ -1,4 +1,5 @@
 ---
+import Footer from "../../components/Footer.astro";
 import Base from "../../layouts/Base.astro";
 import { news } from "../../data/news";
 
@@ -10,7 +11,7 @@ const { item } = Astro.props;
 const dateRange = item.dateStart ? (item.dateEnd ? `${item.dateStart} - ${item.dateEnd}` : item.dateStart) : "";
 const paragraphs = item.body.split("\n\n");
 ---
-<Base title={`${item.title} — jihad khairallah architects`} description={item.description}>
+<Base title={`${item.title} | jihad khairallah architects`} description={item.description} image={item.image} type="article">
   <article class="nd">
     <!-- headline -->
     <header class="nd-head">
@@ -77,18 +78,7 @@ const paragraphs = item.body.split("\n\n");
     <a class="nd-back" href="/news">&larr; news</a>
   </article>
 
-  <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram"><img src="/icon-instagram.png" alt="" class="social-icon" /></a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook"><img src="/icon-facebook.png" alt="" class="social-icon" /></a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin"><img src="/icon-linkedin.png" alt="" class="social-icon" /></a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <Footer />
 
   <style>
     /* ===== news detail — scoped to this page ===== */

@@ -43,7 +43,7 @@ export const news: NewsItem[] = [
   {
     slug: "kozo-a-design-award",
     category: "award",
-    title: "kōzō — bronze a' design award",
+    title: "kōzō, bronze a' design award",
     description: "kōzō wins a bronze a' design award in the furniture design category.",
     body: "kōzō receives a bronze a' design award in the furniture design category for the 2022-2023 cycle, judged by an international panel of design academics, professionals, and press.\n\nthe bookshelf, a wooden structure made for you to create with, was recognised for its flexibility: brackets, end-covers, and shelves that can be set in any material, finish, and position, letting each owner compose a unique scheme of colour, light, and form.",
     dateStart: "2023.04.15",

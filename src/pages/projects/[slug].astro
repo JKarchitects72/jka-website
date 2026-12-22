@@ -1,7 +1,10 @@
 ---
+import Footer from "../../components/Footer.astro";
+import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import { publishedProjects, projects } from "../../data/projects";
+import { publishedProjects, allForGrid } from "../../data/projects";
 import type { Project } from "../../data/projects";
+import { coverOf, projectImage, shareCard, fullFrame, widthsFor } from "../../lib/images";
 
 export async function getStaticPaths() {
   return publishedProjects.map((p) => ({
@@ -10,129 +13,172 @@ export async function getStaticPaths() {
   }));
 }
 
-const { project } = Astro.props;
+const { project } = Astro.props as { project: Project };
+const FIRM = "jihad khairallah architects";
 
-// related — exactly 4. rank by same-typology, then linkable (published + slug); fill from the rest of the inventory.
-const rank = (p: Project) => {
-  let s = 0;
-  if (p.typology === project.typology) s += 2;
-  if (p.published && p.slug) s += 1;
-  return s;
-};
-const related = projects
-  .filter((p) => p.slug !== project.slug)
+// related: four published projects, same typology first
+const rank = (p: Project) => (p.typology === project.typology ? 1 : 0);
+const related = publishedProjects
+  .filter((p) => p.slug !== project.slug && coverOf(p))
   .sort((a, b) => rank(b) - rank(a))
   .slice(0, 4);
 
-const hrefFor = (p: Project) => (p.published && p.slug ? `/projects/${p.slug}` : "/projects");
-const thumbFor = (p: Project) => p.photos?.find((ph) => ph.src)?.src ?? null;
-const photos = project.photos ?? [];
+// next: the project that follows this one in the index, looping at the end
+const order = allForGrid.filter((p) => p.published && p.slug);
+const here = order.findIndex((p) => p.slug === project.slug);
+const next = order.length > 1 ? order[(here + 1) % order.length] : null;
+
+const hero = projectImage(project.heroImage);
+const photos = await Promise.all(
+  (project.photos ?? []).map(async (ph, i) => {
+    const img = projectImage(ph.src);
+    return {
+      img,
+      caption: ph.caption ?? "",
+      alt: ph.caption ?? `${project.name}, ${project.place ?? "jka"}, photograph ${i + 1}`,
+      full: img ? await fullFrame(img) : null,
+    };
+  })
+);
+
 const titleLine = [project.name, project.location, project.year].filter(Boolean).join(", ");
+const facts = [project.place, project.year, (project.discipline ?? []).join(" and "), project.status].filter(Boolean);
+
+// search and share
+const nameHasPlace = project.place ? project.name.includes(project.place.split(",")[0]) : true;
+const pageTitle = `${project.name}${project.place && !nameHasPlace ? `, ${project.place}` : ""} | ${FIRM}`;
+const sentenceCut = (s = "", max = 158) => {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(", "));
+  return (stop > 80 ? cut.slice(0, stop) : cut.slice(0, cut.lastIndexOf(" "))).replace(/[,.]$/, "") + ".";
+};
+const pageDescription = project.narrative
+  ? sentenceCut(project.narrative)
+  : `${project.name}, ${facts.join(", ")}. a project by ${FIRM}.`;
+const card = await shareCard(hero ?? coverOf(project));
+const site = Astro.site ?? new URL("https://www.jihadk.com");
+const pageUrl = new URL(`/projects/${project.slug}`, site).href;
 ---
-<Base title={`${project.name} — jka`} description={project.narrative?.slice(0, 150)}>
+<Base title={pageTitle} description={pageDescription} image={card} type="article" hero={!!hero}>
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     "name": project.name,
-    "creator": { "@type": "Organization", "name": "Jihad Khairallah Architects" },
+    "url": pageUrl,
+    "image": card ? new URL(card, site).href : undefined,
+    "creator": { "@type": "Organization", "name": "Jihad Khairallah Architects", "@id": new URL("/#practice", site).href },
     "dateCreated": project.year,
-    "locationCreated": { "@type": "Place", "name": project.location },
+    "locationCreated": project.place ? { "@type": "Place", "name": project.place } : undefined,
+    "genre": project.discipline,
     "material": project.materials,
-    "about": project.narrative,
+    "creativeWorkStatus": project.status,
+    "description": project.narrative,
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "projects", "item": new URL("/projects", site).href },
+      { "@type": "ListItem", "position": 2, "name": project.name, "item": pageUrl },
+    ],
   })} />
 
-  <!-- 1 — the hero stage (global nav floats transparently over this, scoped on project pages) -->
+  <main>
+  <!-- 1. the hero stage (the navigation floats over it, in white) -->
   <section class="project-hero">
-    {project.heroImage
-      ? <img src={project.heroImage} alt={`${project.name} — hero`} />
+    {hero
+      ? <Image src={hero} alt={`${project.name}${project.place ? `, ${project.place}` : ""}`} widths={widthsFor(hero, [800, 1200, 1600, 2000])}
+               sizes="100vw" format="webp" quality={80} loading="eager" fetchpriority="high" />
       : <span class="plate-label">[ hero photo ]</span>}
   </section>
 
-  <!-- 2 — centred title + narrative -->
+  <!-- 2. title, the facts of the work, then its narrative -->
   <section class="record-datum">
     <h1 class="project-title">{titleLine}</h1>
+    {facts.length > 0 && (
+      <ul class="project-facts" aria-label="project facts">
+        {facts.map((f) => <li>{f}</li>)}
+      </ul>
+    )}
     {project.narrative && <p class="project-narrative">{project.narrative}</p>}
   </section>
 
-  <!-- 3 — centred two-column zero-gap matrix (centre 50vw) -->
+  <!-- 3. the photographs, at their own proportions, in colour -->
   <div class="record-gallery">
     {photos.map((ph, i) => (
-      ph.src ? (
-        <button type="button" class="gallery-cell" data-src={ph.src} data-caption={ph.caption ?? ""} aria-label={ph.caption ?? "view photograph"}>
-          <img src={ph.src} alt={ph.caption ?? `${project.name} photograph ${i + 1}`} loading="lazy" />
+      ph.img && ph.full ? (
+        <button type="button" class="gallery-cell" data-src={ph.full} data-caption={ph.caption} aria-label={`open photograph ${i + 1} of ${photos.length}`}>
+          <Image src={ph.img} alt={ph.alt} widths={widthsFor(ph.img, [480, 800, 1200])}
+                 sizes="(max-width: 768px) 100vw, 50vw" format="webp" quality={78} loading="lazy" />
         </button>
       ) : (
         <figure class="gallery-cell placeholder">
-          <span class="plate-label">[ {ph.caption ?? `photo ${i + 1}`} ]</span>
+          <span class="plate-label">[ {ph.caption || `photo ${i + 1}`} ]</span>
         </figure>
       )
     ))}
   </div>
+  {project.photography && <p class="record-credit">photography, {project.photography}</p>}
 
-  <!-- 4 — related projects horizon -->
+  <div class="silence-module"></div>
+
+  <!-- 4. onward: the next project, and the way to begin one -->
+  {next && (
+    <a class="commission-line" href={`/projects/${next.slug}`}><span>next project, {next.name}</span><span>→</span></a>
+  )}
+  <a class="commission-line" href="/inquiries"><span>begin a commission</span><span>→</span></a>
+
+  <!-- 5. related projects horizon -->
   {related.length > 0 && (
     <section class="record-related">
-      <span class="record-eyebrow">related projects</span>
+      <h2 class="record-eyebrow">related projects</h2>
       <div class="related-grid">
         {related.map((p) => (
-          <a class="related-tile" href={hrefFor(p)} aria-label={`${p.name}, ${p.year}`}>
-            {thumbFor(p)
-              ? <img src={thumbFor(p)} alt={p.name} loading="lazy" />
-              : <span class="plate-label">[ {p.name} ]</span>}
+          <a class="related-tile" href={`/projects/${p.slug}`} aria-label={`${p.name}, ${p.year}`}>
+            <Image src={coverOf(p)!} alt="" widths={widthsFor(coverOf(p)!, [480, 800])}
+                   sizes="(max-width: 768px) 50vw, 25vw" format="webp" quality={74} loading="lazy" />
             <span class="related-overlay">{p.name}, {p.year}</span>
           </a>
         ))}
       </div>
     </section>
   )}
+  </main>
 
-  <!-- 5 — the studio terminus -->
-  <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram"><img src="/icon-instagram.png" alt="" class="social-icon" /></a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook"><img src="/icon-facebook.png" alt="" class="social-icon" /></a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin"><img src="/icon-linkedin.png" alt="" class="social-icon" /></a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <!-- 6. the studio terminus -->
+  <Footer />
 
-  <!-- the full frame — native-resolution lightbox -->
-  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="photo gallery">
+  <!-- the full frame: lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="photographs">
     <button type="button" class="lb-close" aria-label="close">close</button>
-    <button type="button" class="lb-prev" aria-label="previous">
+    <button type="button" class="lb-prev" aria-label="previous photograph">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12 15 19" /></svg>
     </button>
     <img class="lb-img" src="" alt="" />
-    <button type="button" class="lb-next" aria-label="next">
+    <button type="button" class="lb-next" aria-label="next photograph">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 16 12 9 19" /></svg>
     </button>
-    <span class="lb-caption"></span>
+    <span class="lb-caption" aria-live="polite"></span>
   </div>
 
   <style>
-    /* ===== project record — scoped to this page only ===== */
+    /* ===== project record: scoped to this page only ===== */
 
-    /* nav overlay — scoped to project pages via :global; bundled into this page's stylesheet */
-    :global(.site-chrome) { position: absolute; background: transparent; z-index: 10; top: 0; left: 0; width: 100%; }
-
-    /* 1 — hero stage */
+    /* 1. hero stage */
     .project-hero {
       width: 100%;                 /* full-bleed; 100% avoids the 100vw scrollbar overflow */
       height: 100vh;
       position: relative;
       z-index: 1;
       overflow: hidden;
-      background: var(--plate);
+      background: #0a0a0a;
       display: flex; align-items: center; justify-content: center;
     }
     .project-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .project-hero .plate-label { font-size: var(--type-trace); letter-spacing: 0.12em; color: var(--trace); }
 
-    /* 2 — centred title + narrative */
+    /* 2. centred title + narrative */
     .record-datum {
       max-width: 640px; margin: 0 auto;
       padding: clamp(56px, 10vh, 120px) var(--inset);
@@ -143,8 +189,15 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
       font-weight: 300;
       letter-spacing: 0.04em;
       color: var(--ink);
-      margin: 0 0 22px;
+      margin: 0 0 14px;
     }
+    /* the facts of the work: place, year, discipline, status */
+    .project-facts {
+      list-style: none; margin: 0 0 30px; padding: 0;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0;
+      font-size: var(--type-trace); letter-spacing: 0.1em; color: var(--trace);
+    }
+    .project-facts li + li::before { content: "·"; margin: 0 12px; }
     .project-narrative {
       font-size: clamp(0.9rem, 1.2vw, 1rem);
       font-weight: 300;
@@ -153,34 +206,38 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
       margin: 0;
     }
 
-    /* 3 — centred matrix: centre 50vw, two columns, zero gap */
+    /* 3. the photographs: two columns, each image at its own proportion,
+       wide enough to read the materials. one column on phones. */
     .record-gallery {
-      max-width: 50vw;
+      max-width: 1320px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0; padding: 0;
+      padding: 0 var(--inset);
+      columns: 2;
+      column-gap: 10px;
     }
     .gallery-cell {
-      position: relative;
-      aspect-ratio: 4 / 3;
+      display: block; width: 100%;
+      margin: 0 0 10px; padding: 0; border: 0;
       overflow: hidden;
-      background: var(--surface);
-      margin: 0; padding: 0; border: 0;
-      display: flex; align-items: center; justify-content: center;
+      background: var(--plate);
+      break-inside: avoid;
     }
-    .gallery-cell[data-src] { cursor: pointer; }
+    .gallery-cell[data-src] { cursor: zoom-in; }
     .gallery-cell img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover;
-      transition: filter 0.6s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      display: block; width: 100%; height: auto;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .gallery-cell[data-src]:hover img { transform: scale(1.04); }
+    .gallery-cell[data-src]:hover img { transform: scale(1.02); }
+    .gallery-cell.placeholder { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
     .gallery-cell .plate-label { font-size: var(--type-trace); letter-spacing: 0.12em; color: var(--trace); text-align: center; padding: 0 12px; }
+    .record-credit {
+      max-width: 1320px; margin: 14px auto 0; padding: 0 var(--inset);
+      font-size: var(--type-trace); letter-spacing: 0.08em; color: var(--trace);
+    }
 
-    /* 4 — related horizon: one row of four */
+    /* 4. related horizon: one row of four */
     .record-related { padding: var(--silence-module) var(--inset); }
-    .record-eyebrow { font-size: var(--type-trace); letter-spacing: 0.14em; color: var(--trace); }
+    .record-eyebrow { font-size: var(--type-trace); font-weight: 400; letter-spacing: 0.14em; color: var(--trace); }
     .record-related .record-eyebrow { display: block; margin-bottom: 18px; }
     .related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
     .related-tile {
@@ -206,14 +263,14 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
     }
     .related-tile:hover .related-overlay { opacity: 1; }
 
-    /* the full frame — native-resolution lightbox */
+    /* the full frame: lightbox */
     .lightbox {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 100;
       display: none; align-items: center; justify-content: center;
       background: var(--surface);
     }
     .lightbox.open { display: flex; }
-    .lightbox .lb-img { max-width: min(1200px, 92vw); max-height: min(800px, 86vh); object-fit: contain; display: block; }
+    .lightbox .lb-img { width: auto; max-width: min(1800px, 94vw); max-height: 88vh; object-fit: contain; display: block; }
     .lightbox button {
       position: absolute; background: none; border: 0; cursor: pointer;
       color: var(--ink); z-index: 2; transition: color 0.3s ease;
@@ -232,15 +289,13 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
     /* responsive */
     @media (max-width: 768px) {
       .project-hero { height: 100svh; }
-      .record-gallery { max-width: 100%; }   /* widen the matrix on small screens */
+      .record-gallery { columns: 1; }
+      .project-facts { flex-direction: column; align-items: center; gap: 6px; }
+      .project-facts li + li::before { content: none; }
       .related-grid { grid-template-columns: repeat(2, 1fr); }
       .lb-prev, .lb-next { padding: 16px; }
       .lb-prev svg, .lb-next svg { width: 22px; height: 22px; }
     }
-
-    /* the extended nav floats over the dark hero here — lift the links to light */
-    :global(.global-navigation-header .extended-menu-links a) { color: rgba(255, 255, 255, 0.62); }
-    :global(.global-navigation-header .extended-menu-links a:hover) { color: #ffffff; }
   </style>
 
   <script>
@@ -254,6 +309,7 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
         caption: c.getAttribute("data-caption") || "",
       }));
       let i = 0;
+      let opener = null;   // the photograph that opened the viewer, to hand focus back
       const show = (n) => {
         if (!items.length) return;
         i = (n + items.length) % items.length;
@@ -266,14 +322,16 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
         lb.classList.add("open");
         lb.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        lb.querySelector(".lb-close").focus();
       };
       const close = () => {
         lb.classList.remove("open");
         lb.setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
         lbImg.src = "";
+        if (opener) opener.focus();
       };
-      cells.forEach((c, n) => c.addEventListener("click", () => open(n)));
+      cells.forEach((c, n) => c.addEventListener("click", () => { opener = c; open(n); }));
       lb.querySelector(".lb-close").addEventListener("click", close);
       lb.querySelector(".lb-prev").addEventListener("click", (e) => { e.stopPropagation(); show(i - 1); });
       lb.querySelector(".lb-next").addEventListener("click", (e) => { e.stopPropagation(); show(i + 1); });
@@ -283,9 +341,16 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
         if (e.key === "Escape") close();
         if (e.key === "ArrowLeft") show(i - 1);
         if (e.key === "ArrowRight") show(i + 1);
+        if (e.key === "Tab") {
+          // keep keyboard travel inside the viewer while it is open
+          const stops = Array.from(lb.querySelectorAll("button"));
+          const first = stops[0], last = stops[stops.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
       });
 
-      // touch swipe — left/right to step through photos on mobile
+      // touch swipe: left/right to step through photos on mobile
       let touchStartX = 0, touchStartY = 0;
       lb.addEventListener("touchstart", (e) => {
         touchStartX = e.changedTouches[0].clientX;
@@ -296,7 +361,7 @@ const titleLine = [project.name, project.location, project.year].filter(Boolean)
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-          show(dx < 0 ? i + 1 : i - 1);   // swipe left → next, swipe right → previous
+          show(dx < 0 ? i + 1 : i - 1);   // swipe left: next, swipe right: previous
         }
       }, { passive: true });
     }

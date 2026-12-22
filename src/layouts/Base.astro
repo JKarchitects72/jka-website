@@ -1,39 +1,67 @@
 ---
 import "../styles/global.css";
 
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;        // share card, a site path or a full address. 1200 x 630 reads best
+  hero?: boolean;        // true when the page opens on a full-bleed image or film: the navigation turns light
+  type?: string;         // open graph type
+  noindex?: boolean;     // keep an unfinished page out of search
+  film?: boolean;        // true only where a vimeo film plays, so other pages do not open that connection
+}
+
+const FIRM = "jihad khairallah architects";
 const {
-  title = "jihad khairallah architects.",
+  title = `${FIRM} | architecture and interior architecture, beirut`,
   description = "minimalist architecture and interior architecture. a beirut practice founded in 1998, working across lebanon, the levant, and the gulf.",
   image = "/studio/founders.jpg",
+  hero = false,
+  type = "website",
+  noindex = false,
+  film = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://jihadk.com");
+const site = Astro.site ?? new URL("https://www.jihadk.com");
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(image, site).href;
 const logo = new URL("/jka-monogram.png", site).href;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => path === href || path.startsWith(href + "/");
+
+const links = [
+  { href: "/projects", label: "projects" },
+  { href: "/news", label: "news" },
+  { href: "/products", label: "products" },
+  { href: "/studio", label: "studio" },
+  { href: "/inquiries", label: "enquiries" },
+];
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="preconnect" href="https://player.vimeo.com" />
-  <link rel="preconnect" href="https://i.vimeocdn.com" />
-  <link rel="preconnect" href="https://f.vimeocdn.com" crossorigin />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- content reveals on scroll only when scripts run; without them everything is simply visible -->
+  <script is:inline>document.documentElement.classList.add("js");</script>
+  {film && <link rel="preconnect" href="https://player.vimeo.com" />}
+  {film && <link rel="preconnect" href="https://i.vimeocdn.com" />}
+  {film && <link rel="preconnect" href="https://f.vimeocdn.com" crossorigin />}
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
   <link rel="icon" type="image/png" href="/jka-monogram.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
 
-  <!-- open graph — how the link renders when shared (linkedin, instagram, whatsapp) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="jihad khairallah architects" />
+  <!-- open graph: how the link renders when shared (linkedin, instagram, whatsapp) -->
+  <meta property="og:type" content={type} />
+  <meta property="og:site_name" content={FIRM} />
+  <meta property="og:locale" content="en_GB" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
 
   <!-- twitter / x card -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -47,12 +75,13 @@ const logo = new URL("/jka-monogram.png", site).href;
   <script type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
   "@type": ["ProfessionalService", "ArchitecturalService"],
-  "name": "jihad khairallah architects",
+  "@id": new URL("/#practice", site).href,
+  "name": FIRM,
   "alternateName": "JKA",
-  "url": "https://jihadk.com",
+  "url": site.href,
   "email": "mail@jihadk.com",
   "foundingDate": "1998",
-  "founder": { "@type": "Person", "name": "Jihad Khairallah" },
+  "founder": { "@type": "Person", "name": "Jihad Khairallah", "jobTitle": "Architect" },
   "description": "minimalist architecture and interior architecture practice founded in beirut in 1998, working across lebanon, the levant, and the gulf.",
   "address": {
     "@type": "PostalAddress",
@@ -64,6 +93,7 @@ const logo = new URL("/jka-monogram.png", site).href;
   "areaServed": ["Lebanon", "United Arab Emirates", "Saudi Arabia", "Qatar"],
   "knowsAbout": ["residential architecture", "interior architecture", "bespoke furniture design"],
   "logo": logo,
+  "image": new URL("/studio/founders.jpg", site).href,
   "telephone": "+961 3 111 354",
   "sameAs": [
     "https://instagram.com/jihadkhairallaharchitects",
@@ -72,29 +102,31 @@ const logo = new URL("/jka-monogram.png", site).href;
   ]
 }) } />
 </head>
-<body style="background-color: #e6e6e6;">
+<body class:list={[{ "over-hero": hero }]} style="background-color: #e6e6e6;">
 
-  <nav class="global-navigation-header">
+  <a class="skip-link" href="#content">skip to content</a>
+
+  <nav class="global-navigation-header" aria-label="main">
     <div class="logo-container">
-      <a class="brand-lockup" href="/" aria-label="jihad khairallah architects — home">
-        <img src="/jka-monogram.png" alt="" class="brand-logo" />
+      <a class="brand-lockup" href="/" aria-label="jihad khairallah architects, home">
+        <img src="/jka-monogram.png" alt="" width="2288" height="2163" class="brand-logo" />
         <span class="lockup-jihad">jihad</span>
         <span class="lockup-name">khairallah architects</span>
       </a>
     </div>
     <div class="extended-menu-links">
-      <a href="/projects">projects</a>
-      <a href="/news">news</a>
-      <a href="/products">products</a>
-      <a href="/studio">studio</a>
-      <a href="/inquiries">inquiries</a>
+      {links.map((l) => (
+        <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a>
+      ))}
     </div>
   </nav>
 
-  <slot />
+  <div id="content">
+    <slot />
+  </div>
 
   <style>
-    /* ===== global navigation — permanently extended, no drawer ===== */
+    /* ===== global navigation: permanently extended, no drawer ===== */
     .global-navigation-header {
       position: absolute; top: 0; left: 0; width: 100%;
       display: flex; justify-content: space-between; align-items: center;
@@ -131,13 +163,38 @@ const logo = new URL("/jka-monogram.png", site).href;
     .extended-menu-links a {
       font-size: clamp(0.85rem, 1.2vw, 1rem);
       font-weight: 300; letter-spacing: 0.06em; text-transform: lowercase;
-      color: var(--trace);                  /* muted monochrome gray — reads on light grounds */
+      color: var(--trace);
       text-decoration: none;
       transition: color 0.4s ease, opacity 0.4s ease;
     }
-    .extended-menu-links a:hover { color: var(--ink); }
+    .extended-menu-links a:hover,
+    .extended-menu-links a[aria-current="page"] { color: var(--ink); }
 
-    /* mobile — words wrap / scale down, never hide behind a symbol */
+    /* ===== over a full-bleed image or film =====
+       the page opens on a photograph whose tone we cannot predict: pale
+       concrete on one project, a night street on the next. the navigation
+       turns white and a soft veil is laid across the top of the image, so
+       the name and the links stay legible on every hero. */
+    .over-hero .global-navigation-header::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 220%;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.22) 45%, rgba(0, 0, 0, 0));
+      pointer-events: none; z-index: -1;
+    }
+    .over-hero .brand-lockup { color: #ffffff; }
+    .over-hero .brand-lockup .brand-logo { filter: brightness(0) invert(1); }
+    .over-hero .extended-menu-links a { color: rgba(255, 255, 255, 0.86); }
+    .over-hero .extended-menu-links a:hover,
+    .over-hero .extended-menu-links a[aria-current="page"] { color: #ffffff; }
+
+    /* keyboard users reach the content in one step */
+    .skip-link {
+      position: absolute; left: 12px; top: -60px; z-index: 300;
+      background: var(--ink); color: #ffffff; padding: 10px 14px;
+      font-size: var(--type-datum); letter-spacing: 0.06em;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* mobile: words wrap / scale down, never hide behind a symbol */
     @media (max-width: 680px) {
       .global-navigation-header { padding: 22px 24px; }
       .extended-menu-links { gap: 18px; }
@@ -150,7 +207,7 @@ const logo = new URL("/jka-monogram.png", site).href;
   </style>
 
   <script>
-    // footer copyright year — always the live calendar year, no rebuild needed
+    // footer copyright year: always the live calendar year, no rebuild needed
     document.querySelectorAll('.year').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 
     // the interface wake
@@ -159,13 +216,18 @@ const logo = new URL("/jka-monogram.png", site).href;
     window.addEventListener('scroll', wake, { once: true });
     window.addEventListener('touchstart', wake, { once: true });
 
-    // the quiet settle — content reveal on scroll
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('in'); observer.unobserve(en.target); }
-      });
-    }, { threshold: 0.01 });
-    document.querySelectorAll('.settle').forEach((el) => observer.observe(el));
+    // the quiet settle: content reveal on scroll
+    const settle = document.querySelectorAll('.settle');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('in'); observer.unobserve(en.target); }
+        });
+      }, { threshold: 0.01 });
+      settle.forEach((el) => observer.observe(el));
+    } else {
+      settle.forEach((el) => el.classList.add('in'));
+    }
   </script>
 
 </body>

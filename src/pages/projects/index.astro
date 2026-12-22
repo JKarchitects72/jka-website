@@ -1,46 +1,44 @@
 ---
+import Footer from "../../components/Footer.astro";
 import Base from "../../layouts/Base.astro";
+import { Image } from "astro:assets";
 import { allForGrid, projectHref } from "../../data/projects";
-const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? null;
+import { coverOf, shareCard, widthsFor } from "../../lib/images";
+const card = await shareCard(allForGrid.map(coverOf).find(Boolean));
 ---
-<Base title="projects — jihad khairallah architects"
-      description="the complete body of work — residential, workplace, retail, and conceptual projects by jka, beirut, since 1998.">
+<Base title="projects | jihad khairallah architects"
+      description="houses, residences, workplaces and retail interiors by jihad khairallah architects, in lebanon, saudi arabia and the gulf, since 1998."
+      image={card}>
+  <main>
   <div class="projects-head"></div>
-  <nav class="projects-filters" aria-label="project disciplines">
-    <button type="button" class:list={["projects-filter", { active: true }]} data-filter="all">all</button>
+  <h1 class="visually-hidden">projects by jihad khairallah architects</h1>
+  <nav class="projects-filters" aria-label="filter projects by discipline">
+    <button type="button" class:list={["projects-filter", { active: true }]} data-filter="all" aria-pressed="true">all</button>
     <button type="button" class="projects-filter" data-filter="architecture">architecture</button>
     <button type="button" class="projects-filter" data-filter="interior architecture">interior architecture</button>
   </nav>
   <div class="projects-grid-wrap">
   <section class="projects-grid settle">
-    {allForGrid.map((p) => (
-      <a class="project-card" href={projectHref(p)} aria-label={p.name} data-discipline={(p.discipline ?? []).join("|")}>
+    {allForGrid.map((p, i) => (
+      <a class="project-card" href={projectHref(p)} data-discipline={(p.discipline ?? []).join("|")}>
         <div class="image-wrapper">
-          {thumbFor(p)
-            ? <img class="project-thumbnail" src={thumbFor(p)} alt={p.name} loading="lazy" />
+          {coverOf(p)
+            ? <Image class="project-thumbnail" src={coverOf(p)!} alt="" widths={widthsFor(coverOf(p)!, [400, 700, 1000])}
+                     sizes="(max-width: 640px) 86vw, (max-width: 1024px) 36vw, 22vw" format="webp" quality={76}
+                     loading={i < 3 ? "eager" : "lazy"} />
             : <span class="plate-label">[ {p.name} ]</span>}
         </div>
         <div class="caption-reveal">
-          <span class="project-meta-text">{[p.name, p.location, p.year].filter(Boolean).join(", ")}</span>
+          <span class="project-meta-text">{[p.name, p.location, p.year].filter(Boolean).join(", ")}{p.status && <span class="project-status">{p.status}</span>}</span>
         </div>
       </a>
     ))}
   </section>
   </div>
   <div class="silence-module"></div>
-  <a class="commission-line" href="/inquiries"><span>commission an enquiry</span><span>→</span></a>
-  <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram"><img src="/icon-instagram.png" alt="" class="social-icon" /></a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook"><img src="/icon-facebook.png" alt="" class="social-icon" /></a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin"><img src="/icon-linkedin.png" alt="" class="social-icon" /></a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <a class="commission-line" href="/inquiries"><span>begin a commission</span><span>→</span></a>
+  </main>
+  <Footer />
 
   <script>
     const filterBtns = Array.from(document.querySelectorAll(".projects-filter"));
@@ -48,7 +46,7 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
     filterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const f = btn.getAttribute("data-filter");
-        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        filterBtns.forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
         cards.forEach((c) => {
           const d = (c.getAttribute("data-discipline") || "").split("|");
           const show = f === "all" || d.includes(f);
@@ -100,33 +98,32 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
   }
   .project-card:hover .project-thumbnail { filter: grayscale(0%); }
 
-  /* (3) metadata hidden, then scrolls down from behind the frame's lower edge.
-     absolutely positioned + clipped, so it never reflows the grid */
+  /* (3) the name of the work is always legible beneath its frame: quiet at
+     rest, full ink on hover. floated into the gutter, so it never reflows the grid */
   .caption-reveal {
     position: absolute;
-    top: calc(100% + 10px);   /* tucked just beneath the square */
+    top: calc(100% + 10px);   /* just beneath the square */
     left: 0;
     width: 100%;
-    overflow: hidden;          /* the boundary mask the text emerges from */
     pointer-events: none;
   }
   .project-meta-text {
     display: block;
-    max-width: 50%;            /* (4) never wider than half the card; long names stack */
-    color: var(--ink);
+    font-size: var(--type-trace); letter-spacing: 0.04em;
+    color: var(--trace);
     text-align: left;
     overflow-wrap: break-word;
-    transform: translateY(-110%);   /* clipped, tucked up behind the frame */
-    opacity: 0;
-    transition: transform 0.6s ease, opacity 0.6s ease;
+    transition: color 0.6s ease;
   }
-  .project-card:hover .project-meta-text { transform: translateY(0); opacity: 1; }
+  .project-card:hover .project-meta-text { color: var(--ink); }
+  /* unbuilt work says so */
+  .project-status { display: block; margin-top: 3px; letter-spacing: 0.1em; }
 
   /* touch devices have no hover: full colour + a static, readable caption */
   @media (hover: none) {
     .project-thumbnail { filter: grayscale(0%); }
-    .caption-reveal { position: static; margin-top: 10px; overflow: visible; }
-    .project-meta-text { transform: none; opacity: 1; max-width: 100%; }
+    .caption-reveal { position: static; margin-top: 10px; }
+    .project-meta-text { color: var(--ink-soft); }
   }
 
   /* respect reduced-motion: keep the reveal, drop the animation */

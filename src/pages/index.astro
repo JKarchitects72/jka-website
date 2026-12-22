@@ -1,32 +1,40 @@
 ---
+import Footer from "../components/Footer.astro";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { featured, projectHref } from "../data/projects";
+import { coverOf, projectImage, shareCard, widthsFor } from "../lib/images";
 import Intro from "../components/Intro.astro";
-const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? null;
+
+// the still shown while the film loads, and when it cannot play at all
+const poster = projectImage("villa-hariss/hero.jpg");
+const card = await shareCard(poster);
 ---
-<Base>
+<Base hero film image={card}>
   <Intro />
+  <!-- without scripts the opening threshold would never lift -->
+  <noscript><style>#jka-intro { display: none !important; }</style></noscript>
   <main>
-    <a href="/projects/villa-hariss" id="hero-link" style="display:block;">
-      <section class="cms-plate">
-        <div class="hero-video">
-          <iframe
-            id="hero-frame"
-            title="jka hero film"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-          <noscript>
-            <iframe
-              src="https://player.vimeo.com/video/1189747257?background=1&dnt=1"
-              title="villa hariss"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </noscript>
-        </div>
-      </section>
-    </a>
+    <h1 class="visually-hidden">jihad khairallah architects, architecture and interior architecture, beirut</h1>
+
+    <section class="cms-plate hero-stage">
+      {poster && (
+        <Image class="hero-poster" src={poster} alt="" widths={widthsFor(poster, [800, 1200, 1600])} sizes="100vw"
+               format="webp" quality={78} loading="eager" fetchpriority="high" />
+      )}
+      <div class="hero-video">
+        <iframe
+          id="hero-frame"
+          title="jka film"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          tabindex="-1"
+        ></iframe>
+      </div>
+      <!-- the whole film is the way into its project. a sibling laid over the
+           film, never a wrapper around it. -->
+      <a id="hero-link" class="hero-cover-link" href="/projects/villa-hariss" aria-label="view the project in this film"></a>
+    </section>
     <script is:inline>
       (function () {
         var films = [
@@ -36,6 +44,9 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
         var pick = films[Math.floor(Math.random() * films.length)];
         var frame = document.getElementById("hero-frame");
         var link = document.getElementById("hero-link");
+        var posterImg = document.querySelector(".hero-poster");
+        /* the still belongs to villa hariss: drop it when the other film is drawn */
+        if (posterImg && pick.id !== "1189747257") posterImg.style.visibility = "hidden";
         if (frame) frame.src = "https://player.vimeo.com/video/" + pick.id + "?background=1&dnt=1";
         if (link) link.setAttribute("href", pick.href);
       })();
@@ -53,8 +64,9 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
       {featured.map((p) => (
         <a class="slat" href={projectHref(p)}>
           <div class="slat-plate">
-            {thumbFor(p)
-              ? <img class="slat-thumb" src={thumbFor(p)} alt={p.name} loading="lazy" />
+            {coverOf(p)
+              ? <Image class="slat-thumb" src={coverOf(p)!} alt={p.name} widths={widthsFor(coverOf(p)!, [480, 800, 1200])}
+                       sizes="(max-width: 760px) 100vw, 40vw" format="webp" quality={76} loading="lazy" />
               : <span class="plate-label">[ {p.name} ]</span>}
           </div>
           <div class="slat-trace">{p.name} {p.year && <span>{p.year}</span>}</div>
@@ -66,26 +78,9 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
 
     <a class="enter-line settle" href="/projects">view all projects &nbsp;→</a>
     <a class="commission-line" href="/archive"><span>earlier work</span><span>→</span></a>
-    <a class="commission-line" href="/inquiries"><span>commission an enquiry</span><span>→</span></a>
+    <a class="commission-line" href="/inquiries"><span>begin a commission</span><span>→</span></a>
 
-    <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram">
-        <img src="/icon-instagram.png" alt="" class="social-icon" />
-      </a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook">
-        <img src="/icon-facebook.png" alt="" class="social-icon" />
-      </a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin">
-        <img src="/icon-linkedin.png" alt="" class="social-icon" />
-      </a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <Footer />
   </main>
   
   <style>
@@ -97,12 +92,15 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.find((ph) => ph.src)?.src ?? nu
     }
     .slat:hover .slat-thumb { transform: scale(1.04); }
 
-    /* landing hero film — full-bleed background loop */
-    .hero-video { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+    /* landing hero film: full-bleed background loop over a still */
+    .hero-stage { background: #0a0a0a; }
+    .hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+    .hero-video { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+    .hero-cover-link { position: absolute; inset: 0; z-index: 2; display: block; }
     .hero-video iframe {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 100vw; height: 56.25vw;            /* 16:9 from width */
-      min-height: 100vh; min-width: 177.78vh;   /* 16:9 from height — guarantees cover */
+      min-height: 100vh; min-width: 177.78vh;   /* 16:9 from height, guarantees cover */
       border: 0; pointer-events: none;          /* clicks pass through to the project link */
     }
     .hero-name { z-index: 1; }

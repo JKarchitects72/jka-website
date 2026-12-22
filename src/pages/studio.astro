@@ -1,9 +1,14 @@
 ---
+import Footer from "../components/Footer.astro";
 import Base from "../layouts/Base.astro";
 ---
-<Base title="studio — jka">
+<Base title="studio | jihad khairallah architects"
+      description="jihad khairallah architects is a beirut practice founded in 1998 by jihad khairallah, with nadeen roufael. architecture, interior architecture and furniture, authored as one work."
+      hero>
+  <main>
+  <h1 class="visually-hidden">the studio of jihad khairallah architects</h1>
   <section class="studio-hero">
-    <img src="/studio/founders.jpg" alt="jihad khairallah and nadeen roufael, founders of jka, before a kōzō wall" />
+    <img src="/studio/founders.jpg" width="1200" height="800" fetchpriority="high" alt="jihad khairallah and nadeen roufael, founders of jka, before a kōzō wall" />
   </section>
 
   <p class="studio-credit">jihad khairallah, architecture and interior architecture<br>nadeen roufael, interior architecture and furniture</p>
@@ -32,35 +37,22 @@ import Base from "../layouts/Base.astro";
       <div class="grid-item">interior architecture</div>
       <div class="grid-item">bespoke product design</div>
       <div class="col-head">selected recognition</div>
-      <div class="grid-item dim">award-winning product design</div>
-      <div class="grid-item dim">press, forthcoming</div>
+      <div class="grid-item"><a href="/news/kozo-a-design-award">bronze a' design award, furniture design, 2022-2023, for kōzō</a></div>
+      <div class="grid-item"><a href="/news/art-of-living-abu-dhabi">art of living, architectural digest, abu dhabi, 2024</a></div>
+      <div class="grid-item"><a href="/news/menart-fair-brussels">menart fair, brussels, 2023</a></div>
+      <div class="grid-item"><a href="/news">published on archello, architizer and archilovers</a></div>
     </div>
     <div class="meta-block">
-      <b>enquiries</b>mail@jihadk.com<br><br>
+      <b>enquiries</b><a href="mailto:mail@jihadk.com">mail@jihadk.com</a><br><br>
       <b>parameters</b>private houses, workplaces, and retail, in lebanon, the gulf, and beyond. we take few projects and stay close to each one. the work begins with a conversation, before there is a brief.<br><br>
       <b>studio</b>riverside 2404, sin el fil, beirut · est. 1998
     </div>
   </section>
   <div class="silence-module"></div>
   <a class="commission-line" href="/projects"><span>view all projects</span><span>→</span></a>
-  <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram">
-        <img src="/icon-instagram.png" alt="" class="social-icon" />
-      </a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook">
-        <img src="/icon-facebook.png" alt="" class="social-icon" />
-      </a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin">
-        <img src="/icon-linkedin.png" alt="" class="social-icon" />
-      </a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <a class="commission-line" href="/inquiries"><span>begin a commission</span><span>→</span></a>
+  </main>
+  <Footer />
 
   <style>
     /* founders hero */

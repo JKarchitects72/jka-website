@@ -15,7 +15,7 @@
   --surface: #e6e6e6;        /* neutral light grey — global page canvas */
   --ink: #111111;
   --ink-soft: #555555;
-  --trace: #9a9a9a;
+  --trace: #666666;          /* quiet grey that still passes contrast (4.5 to 1) on the canvas */
   --hairline: rgba(0, 0, 0, 0.14);
   --plate: #ececec;
 
@@ -23,7 +23,7 @@
   --type-volume: clamp(22px, 3vw, 34px);
   --type-body: clamp(15px, 1.3vw, 17px);
   --type-datum: 13px;
-  --type-trace: 11px;
+  --type-trace: 12px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -102,10 +102,11 @@ body.awake .menu-glyph, .menu-glyph:hover { opacity: 1; }
 .silence-minor { height: var(--silence-minor); }
 
 /* ---------- the quiet settle ---------- */
-.settle { opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
-.settle.in { opacity: 1; transform: none; }
+/* hidden only when scripts are running (html.js); otherwise content is simply there */
+html.js .settle { opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
+html.js .settle.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .settle { opacity: 1; transform: none; transition: none; }
+  html.js .settle { opacity: 1; transform: none; transition: none; }
   .threshold-veil { transition: none; }
 }
 
@@ -653,13 +654,13 @@ footer.site-footer img.brand-logo {
    0.6s curve (the curve itself rides inside each component's
    own scoped transition, alongside its frame-zoom).
    deliberately exempt: the hero film, nav/footer chrome, the
-   studio portrait, and the full-resolution .lb-img lightbox.
+   studio portrait, the project gallery (materials are read in
+   colour) and the full-resolution .lb-img lightbox.
    ============================================================ */
 .project-thumbnail,
 .slat-thumb,
 .po-img,
 .news-img,
-.gallery-cell img,
 .related-tile img {
   filter: grayscale(100%);
 }
@@ -667,17 +668,29 @@ footer.site-footer img.brand-logo {
 .slat:hover .slat-thumb,
 .po-cell:hover .po-img,
 .news-card:hover .news-img,
-.gallery-cell[data-src]:hover img,
 .related-tile:hover img {
   filter: grayscale(0%);
 }
 /* touch devices have no hover — present every asset in full colour */
 @media (hover: none) {
   .project-thumbnail, .slat-thumb, .po-img,
-  .news-img, .gallery-cell img, .related-tile img { filter: grayscale(0%); }
+  .news-img, .related-tile img { filter: grayscale(0%); }
 }
 /* reduced-motion — keep the reveal, drop the easing */
 @media (prefers-reduced-motion: reduce) {
   .project-thumbnail, .slat-thumb, .po-img,
-  .news-img, .gallery-cell img, .related-tile img { transition: none; }
+  .news-img, .related-tile img { transition: none; }
 }
+
+
+/* ============================================================
+   ACCESS
+   ============================================================ */
+/* read by search engines and screen readers, not drawn */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* a visible ring for keyboard travel, never for the mouse */
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+.over-hero .global-navigation-header :focus-visible { outline-color: #ffffff; }

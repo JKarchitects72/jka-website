@@ -1,12 +1,13 @@
 ---
+import Footer from "../components/Footer.astro";
 import Base from "../layouts/Base.astro";
 import { archiveProjects } from "../data/archive";
 const thumbFor = (p) => p.heroImage ?? p.photos?.[0] ?? null;
 ---
-<Base title="earlier work — jihad khairallah architects"
-      description="the historical archive of jka — commercial and residential work from the practice's founding era, beirut.">
+<Base title="earlier work | jihad khairallah architects"
+      description="the historical archive of jihad khairallah architects: commercial and residential work from the practice's founding years in beirut.">
   <div class="projects-head"></div>
-  <div class="cms-era-threshold" style="margin-top:0">earlier work</div>
+  <h1 class="cms-era-threshold" style="margin-top:0;font-weight:400">earlier work</h1>
   <div class="projects-grid-wrap">
   <section class="projects-grid settle">
     {archiveProjects.map((p) => (
@@ -25,18 +26,7 @@ const thumbFor = (p) => p.heroImage ?? p.photos?.[0] ?? null;
   </div>
   <div class="silence-module"></div>
   <a class="commission-line" href="/projects"><span>view all projects</span><span>→</span></a>
-  <footer class="site-footer">
-    <a class="brand-logo-link" href="/" aria-label="jka — home">
-      <img src="/jka-monogram.png" alt="jka" class="brand-logo footer" />
-    </a>
-    <a class="trace" href="mailto:mail@jihadk.com">mail@jihadk.com</a>
-    <nav class="footer-social" aria-label="social links">
-      <a href="https://instagram.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="instagram"><img src="/icon-instagram.png" alt="" class="social-icon" /></a>
-      <a href="https://facebook.com/jihadkhairallaharchitects" target="_blank" rel="noopener noreferrer" aria-label="facebook"><img src="/icon-facebook.png" alt="" class="social-icon" /></a>
-      <a href="https://linkedin.com/in/jihadkhairallah" target="_blank" rel="noopener noreferrer" aria-label="linkedin"><img src="/icon-linkedin.png" alt="" class="social-icon" /></a>
-    </nav>
-    <span class="trace copyright">&copy; 1998-<span class="year">{new Date().getFullYear()}</span> by jihad khairallah architects</span>
-  </footer>
+  <Footer />
 </Base>
 
 <style>
