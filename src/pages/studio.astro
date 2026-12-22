@@ -3,7 +3,7 @@ import Footer from "../components/Footer.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base title="studio | jihad khairallah architects"
-      description="jihad khairallah architects is a beirut practice founded in 1998 by jihad khairallah, with nadeen roufael. architecture, interior architecture and furniture, authored as one work."
+      description="jihad khairallah architects is a beirut practice founded in 1998 by jihad khairallah, with nadeen roufael. architecture, interior architecture and furniture design, authored as one work."
       hero>
   <main>
   <h1 class="visually-hidden">the studio of jihad khairallah architects</h1>
@@ -11,7 +11,7 @@ import Base from "../layouts/Base.astro";
     <img src="/studio/founders.jpg" width="1200" height="800" fetchpriority="high" alt="jihad khairallah and nadeen roufael, founders of jka, before a kōzō wall" />
   </section>
 
-  <p class="studio-credit">jihad khairallah, architecture and interior architecture<br>nadeen roufael, interior architecture and furniture</p>
+  <p class="studio-credit">jihad khairallah, architecture and interior architecture<br>nadeen roufael, interior architecture and furniture design</p>
 
   <div class="studio-hero-gap"></div>
 
@@ -98,6 +98,15 @@ import Base from "../layouts/Base.astro";
     }
     @media (max-width: 640px) {
       .studio-hero { height: auto; aspect-ratio: 3 / 2; }   /* show the whole portrait on phones */
+      /* the portrait is short here, so a floating navigation would cross the
+         founders' faces. it stands above the photograph instead, in ink. */
+      :global(.over-hero .global-navigation-header) { position: relative !important; }
+      :global(.over-hero .global-navigation-header::before) { display: none !important; }
+      :global(.over-hero .brand-lockup) { color: var(--ink) !important; }
+      :global(.over-hero .brand-lockup .brand-logo) { filter: none !important; }
+      :global(.over-hero .extended-menu-links a) { color: var(--trace) !important; }
+      :global(.over-hero .extended-menu-links a[aria-current="page"]) { color: var(--ink) !important; }
+      .silence-threshold { height: 12vh; }   /* the pause before the text, scaled to a phone */
     }
   </style>
 </Base>
