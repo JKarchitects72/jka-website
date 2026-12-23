@@ -42,7 +42,8 @@ const photos = await Promise.all(
 );
 
 const titleLine = [project.name, project.location, project.year].filter(Boolean).join(", ");
-const facts = [project.place, project.year, (project.discipline ?? []).join(" and "), project.status].filter(Boolean);
+// the year is already in the title line, so it is not repeated here
+const facts = [project.place, (project.discipline ?? []).join(" and "), project.status].filter(Boolean);
 
 // search and share
 const nameHasPlace = project.place ? project.name.includes(project.place.split(",")[0]) : true;
@@ -180,9 +181,10 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
 
     /* 2. centred title + narrative */
     .record-datum {
-      max-width: 640px; margin: 0 auto;
+      /* same outer frame as the gallery below, so the text starts on its left edge */
+      max-width: 1320px; margin: 0 auto;
       padding: clamp(56px, 10vh, 120px) var(--inset);
-      text-align: center;
+      text-align: left;
     }
     .project-title {
       font-size: clamp(0.95rem, 1.3vw, 1.1rem);
@@ -191,10 +193,13 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
       color: var(--ink);
       margin: 0 0 14px;
     }
+    /* the text ends where the first column of photographs ends:
+       half the frame, less half of the 10px joint */
+    .record-datum > * { max-width: calc((100% - 10px) / 2); }
     /* the facts of the work: place, year, discipline, status */
     .project-facts {
       list-style: none; margin: 0 0 30px; padding: 0;
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0;
+      display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 0;
       font-size: var(--type-trace); letter-spacing: 0.1em; color: var(--trace);
     }
     .project-facts li + li::before { content: "·"; margin: 0 12px; }
@@ -290,7 +295,8 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
     @media (max-width: 768px) {
       .project-hero { height: 100svh; }
       .record-gallery { columns: 1; }
-      .project-facts { flex-direction: column; align-items: center; gap: 6px; }
+      .project-facts { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .record-datum > * { max-width: none; }
       .project-facts li + li::before { content: none; }
       .related-grid { grid-template-columns: repeat(2, 1fr); }
       .lb-prev, .lb-next { padding: 16px; }
