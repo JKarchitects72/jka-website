@@ -242,7 +242,7 @@ export const projects: Project[] = [
   },
   {
     name: "asmar wood headquarters", slug: "asmar-wood-hq", year: "2016", place: "mkalles, lebanon",
-    discipline: ["architecture", "interior architecture"],
+    discipline: ["interior architecture"],
     narrative: `the asmarwood headquarters keeps its industrial nature in plain sight rather than dressing over it. board marked concrete columns rise through the entrance, their timber grain left to read as structure, set against dark afrormosia wood and white plaster, the raw and the refined held in deliberate tension. the plan is rectangular, ordered, efficient, but it is the corridors that give the building its character, monumental in scale, running the length of the floors as the routes along which the work and its people meet. light is kept even and the materials are left honest. it is a workplace built as a single clear gesture, weight, line, and the long perspective of a corridor.`,
     typology: "workplace", group: "flagship", published: true,
     heroImage: "asmar-wood-hq/hero.jpg",
@@ -353,7 +353,7 @@ export const projects: Project[] = [
   },
   {
     name: "loft in beitmisk", slug: "loft-09", year: "2022", place: "beitmisk, lebanon",
-    discipline: ["architecture", "interior architecture"],
+    discipline: ["interior architecture"],
     narrative: `a loft in beitmisk built to dissolve the line between inside and out, conceived as one continuous form rather than a set of rooms. walls and openings are treated as parts of a single surface, so the space flows uninterrupted, like a vessel meeting the sea. its palette is a journey in itself, beginning in the warmth of light brown wood, passing through deep reds, and resting on the honesty of black steel and concrete, a gradient you move through as much as look at. daylight enters from skylights cut into the insulated roof, shifting hour by hour and bringing the surfaces to life. the result is small, exact, and entirely open, architecture reduced to flow and light.`,
     typology: "residential", group: "flagship", published: true,
     heroImage: "loft-09/hero.jpg",
