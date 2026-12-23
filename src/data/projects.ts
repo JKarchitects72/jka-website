@@ -23,6 +23,7 @@ export interface Project {
   place?: string;             // where the project stands, for the facts line, page titles and search (not shown in the title line)
   status?: string;            // "proposal", "competition entry" ... omit for built work
   photography?: string;       // photographer credit, shown under the gallery when set
+  photosInRows?: boolean;     // gallery reads left to right in rows; use when the order matters and all photos share one proportion
   area?: string;
   heroNote?: string;
   heroImage?: string;        // full-bleed hero photo, as "<slug>/hero.jpg" under src/assets/projects. omit = placeholder
@@ -246,30 +247,23 @@ export const projects: Project[] = [
     narrative: `for the asmar wood headquarters the studio redesigned the main facade and the whole of the interior, within an existing industrial building whose nature is kept in plain sight rather than dressed over. on the street, timber is laid in fine horizontal lines above a tall glazed entrance, so the material the company works with becomes its face. inside, board marked concrete is left to read as structure, set against dark afrormosia wood and white plaster, the raw and the refined held in deliberate tension. the corridor gives the interior its character, a long timber floor running between vertical screens that divide the workspaces without closing them. light is kept even and the materials are left honest. it is a workplace held together by a single clear gesture, weight, line, and the long perspective of a corridor.`,
     typology: "workplace", group: "flagship", published: true,
     heroImage: "asmar-wood-hq/hero.jpg",
+    photosInRows: true,   // numbered sequence: read left to right, row by row
     photos: [
       { src: "asmar-wood-hq/01.jpg" },
-      { src: "asmar-wood-hq/02.jpg" },
       { src: "asmar-wood-hq/03.jpg" },
       { src: "asmar-wood-hq/04.jpg" },
       { src: "asmar-wood-hq/05.jpg" },
-      { src: "asmar-wood-hq/06.jpg" },
-      { src: "asmar-wood-hq/07.jpg" },
       { src: "asmar-wood-hq/08.jpg" },
       { src: "asmar-wood-hq/09.jpg" },
-      { src: "asmar-wood-hq/10.jpg" },
       { src: "asmar-wood-hq/11.jpg" },
-      { src: "asmar-wood-hq/12.jpg" },
-      { src: "asmar-wood-hq/13.jpg" },
-      { src: "asmar-wood-hq/14.jpg" },
-      { src: "asmar-wood-hq/15.jpg" },
-      { src: "asmar-wood-hq/16.jpg" },
-      { src: "asmar-wood-hq/17.jpg" },
-      { src: "asmar-wood-hq/18.jpg" },
-      { src: "asmar-wood-hq/19.jpg" },
-      { src: "asmar-wood-hq/20.jpg" },
-      { src: "asmar-wood-hq/21.jpg" },
-      { src: "asmar-wood-hq/22.jpg" },
       { src: "asmar-wood-hq/23.jpg" },
+      { src: "asmar-wood-hq/14.jpg" },
+      { src: "asmar-wood-hq/20.jpg" },
+      { src: "asmar-wood-hq/13.jpg" },
+      { src: "asmar-wood-hq/15.jpg" },
+      { src: "asmar-wood-hq/17.jpg" },
+      { src: "asmar-wood-hq/19.jpg" },
+      { src: "asmar-wood-hq/18.jpg" },
     ],
   },
   {
