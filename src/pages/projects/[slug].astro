@@ -35,6 +35,7 @@ const photos = await Promise.all(
     return {
       img,
       caption: ph.caption ?? "",
+      wide: !!ph.wide,
       alt: ph.caption ?? `${project.name}, ${project.place ?? "jka"}, photograph ${i + 1}`,
       full: img ? await fullFrame(img) : null,
     };
@@ -90,7 +91,8 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
   <section class="project-hero">
     {hero
       ? <Image src={hero} alt={`${project.name}${project.place ? `, ${project.place}` : ""}`} widths={widthsFor(hero, [800, 1200, 1600, 2000])}
-               sizes="100vw" format="webp" quality={80} loading="eager" fetchpriority="high" />
+               sizes="100vw" format="webp" quality={80} loading="eager" fetchpriority="high"
+               style={project.heroFocus ? `object-position: ${project.heroFocus}` : undefined} />
       : <span class="plate-label">[ hero photo ]</span>}
   </section>
 
@@ -109,9 +111,9 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
   <div class:list={["record-gallery", { "in-rows": project.photosInRows }]}>
     {photos.map((ph, i) => (
       ph.img && ph.full ? (
-        <button type="button" class="gallery-cell" data-src={ph.full} data-caption={ph.caption} aria-label={`open photograph ${i + 1} of ${photos.length}`}>
-          <Image src={ph.img} alt={ph.alt} widths={widthsFor(ph.img, [480, 800, 1200])}
-                 sizes="(max-width: 768px) 100vw, 50vw" format="webp" quality={78} loading="lazy" />
+        <button type="button" class:list={["gallery-cell", { wide: ph.wide }]} data-src={ph.full} data-caption={ph.caption} aria-label={`open photograph ${i + 1} of ${photos.length}`}>
+          <Image src={ph.img} alt={ph.alt} widths={widthsFor(ph.img, ph.wide ? [800, 1200, 1800, 2600] : [480, 800, 1200])}
+                 sizes={ph.wide ? "(max-width: 1320px) 100vw, 1320px" : "(max-width: 768px) 100vw, 50vw"} format="webp" quality={78} loading="lazy" />
         </button>
       ) : (
         <figure class="gallery-cell placeholder">
@@ -230,6 +232,8 @@ const pageUrl = new URL(`/projects/${project.slug}`, site).href;
     /* a numbered sequence reads across, then down */
     .record-gallery.in-rows { columns: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .record-gallery.in-rows .gallery-cell { margin: 0; }
+    /* a panorama takes the full width of the frame */
+    .record-gallery.in-rows .gallery-cell.wide { grid-column: 1 / -1; }
     .gallery-cell[data-src] { cursor: zoom-in; }
     .gallery-cell img {
       display: block; width: 100%; height: auto;

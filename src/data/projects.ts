@@ -27,11 +27,12 @@ export interface Project {
   area?: string;
   heroNote?: string;
   heroImage?: string;        // full-bleed hero photo, as "<slug>/hero.jpg" under src/assets/projects. omit = placeholder
+  heroFocus?: string;        // css object-position for the hero, for when a narrow screen crops the wrong part
   narrative?: string;
   discipline?: string[];     // "architecture" and/or "interior architecture" — drives the projects filter
   materials?: string[];      // up to 3 — feeds the material strip + json-ld
   media?: MediaItem[];       // (legacy) the flexible plate sequence — no longer rendered
-  photos?: { src?: string; caption?: string }[];  // the gallery grid — one entry per photo, count drives the grid. src omitted = placeholder cell
+  photos?: { src?: string; caption?: string; wide?: boolean }[];  // the gallery grid — one entry per photo, count drives the grid. src omitted = placeholder cell
   closingPlate?: string;     // optional final plate after the object
   objectName?: string;
   objectLink?: string;
@@ -445,12 +446,16 @@ export const projects: Project[] = [
     location: "beitmisk",
     discipline: ["architecture"],
     typology: "conceptual", group: "competition", published: true,
-    heroImage: "arborizon/hero.jpg",
+    narrative: `a row of villas along a curving street in beitmisk, conceived from the tree, rooted at the ground and open to the sky. closed cubes of stone hold the street, set apart so that planting runs between them, and behind them white volumes step back and rise. corten draws the ground together, one dark line carried through the planters, the carports, the gates and the lamp posts. the gardens are built into the houses rather than laid around them. a covered terrace opens to the garden floor, an inner courtyard brings light and air to the centre of the living level, and the roofs are planted, or opened as terraces with a pool facing the view. from the street the houses stay quiet, a rhythm of solid and void behind the trees. their life turns inward, to the courtyard, and upward, to the horizon.`,
+    materials: ["stone", "corten steel", "white render"],
+    photosInRows: true,
+    heroImage: "arborizon/hero.jpg", heroFocus: "30% 50%",
     photos: [
-      { src: "arborizon/01.jpg" },
-      { src: "arborizon/02.jpg" },
-      { src: "arborizon/03.jpg" },
-      { src: "arborizon/04.jpg" },
+      { src: "arborizon/01.jpg", caption: "the street elevation", wide: true },
+      { src: "arborizon/02.jpg", caption: "the stone cube above its planted carport" },
+      { src: "arborizon/03.jpg", caption: "planted roofs over the carport and garage" },
+      { src: "arborizon/04.jpg", caption: "two stone volumes and the entrance between them" },
+      { src: "arborizon/05.jpg", caption: "the white volume at the end of the street" },
     ],
   },
 
